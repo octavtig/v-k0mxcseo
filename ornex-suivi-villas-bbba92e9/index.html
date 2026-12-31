@@ -33,6 +33,8 @@ header .s{font-size:14px;opacity:.85;margin-top:4px}
 .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .nom{font-weight:700}.qte{color:var(--bleu);font-weight:700;white-space:nowrap}
 .ref{font-size:13px;color:var(--gris)}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-120%);z-index:9;background:var(--vert);color:#fff;font-weight:700;font-size:17px;padding:12px 18px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.3);transition:transform .3s;max-width:92vw;text-align:center}#toast.vu{transform:translate(-50%,0)}
+.ouvs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ouvs:empty{display:none}.ouv{font-size:15px;min-height:44px;padding:0 12px;border:1px dashed var(--gris);border-radius:8px;background:transparent;color:var(--navy)}.rq{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--filet);border-radius:8px;resize:vertical}.rq:not(:placeholder-shown){border-color:var(--cyan);background:#eef8fc}.rqd{font-size:13px;color:var(--gris);margin-top:2px}.rq[hidden],.rsv[hidden]{display:none}
 .rl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px;font-size:14px;color:#c0392b;font-weight:700}.rl.on{color:var(--vert)}.rlb{font-size:15px;min-height:44px;padding:0 14px;border:2px solid currentColor;border-radius:8px;background:#fff;color:inherit;font-weight:700}.rl.on~.rsv,.rsv.levee{border-color:var(--vert)}
 .vch{font-size:16px;min-height:44px;padding:0 16px;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:8px;font-weight:700}.vch.on{background:var(--vert);border-color:var(--vert);color:#fff}.rsv{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--filet);border-radius:8px;resize:vertical}.rsv:not(:placeholder-shown){border-color:#c0392b;background:#fdf0ee}.rsc{margin:0 0 8px}
 .bud{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;max-width:420px}.bud caption{text-align:left;font-weight:700;color:var(--navy);padding:4px 0}.bud th,.bud td{border:1px solid #c9d3df;padding:4px 8px;text-align:right}.bud tr:nth-child(even) td{background:#eef3f8}.bud th{background:var(--navy);color:#fff}.bud tr th:first-child{text-align:left}
@@ -62,7 +64,7 @@ button{font:inherit}
 <header>
 <h1>Suivi des villas, ORNEX Les Pralets</h1>
 <div class="s">Affaire 10145, Franco Suisse, plomberie, chauffage, ventilation</div>
-<div class="maj">Maquette ind C, mise à jour le 31/12/2026 à 16:53</div>
+<div class="maj">Maquette ind C, mise à jour le 31/12/2026 à 16:57</div>
 </header>
 <div class="wrap">
 <div class="villa">
@@ -111,14 +113,16 @@ function row(e,p){
  '<label class="ph">'+(S.ph[i]?'<img class="mini" alt="photo" src="'+S.ph[i]+'">Remplacer':'Photo')+'<input type="file" accept="image/*" capture="environment" data-i="'+i+'" data-f="photo"></label>'+
  (p[8]?'<label class="ck'+(s.mc?' on':'')+'"><input type="checkbox" data-i="'+i+'" data-f="mc"'+(s.mc?' checked':'')+'>Manchette'+(s.mcd?' le '+esc(s.mcd).slice(0,5):'')+'</label>':'')+
  '<label class="ck cd'+(s.cd?' on':'')+'"><input type="checkbox" data-i="'+i+'" data-f="cd"'+(s.cd?' checked':'')+'>Validé conduc'+(s.cdd?' le '+esc(s.cdd).slice(0,5):'')+'</label>'+
- '<textarea class="rsv" rows="1" data-i="'+i+'" data-f="rsv" aria-label="Réserve sur la tâche" placeholder="Réserve sur la tâche">'+esc(s.rsv)+'</textarea>'+rlv(s.rsv,s.rsvd,s.rl,s.rld,'data-ri="'+i+'"')+
+ '<div class="ouvs">'+(s.rq?'':'<button class="ouv" data-o="rq'+i+'">+ Remarque</button>')+(s.rsv?'':'<button class="ouv" data-o="rs'+i+'">+ Réserve (conduc)</button>')+'</div>'+'<textarea class="rq" id="rq'+i+'" rows="1" data-i="'+i+'" data-f="rq" aria-label="Remarque du technicien" placeholder="Remarque du technicien"'+(s.rq?'':' hidden')+'>'+esc(s.rq)+'</textarea>'+(s.rq?'<div class="rqd">Remarque du '+esc(s.rqd)+(s.rqp?' par '+esc(s.rqp):'')+'</div>':'')+'<textarea class="rsv" id="rs'+i+'" rows="1" data-i="'+i+'" data-f="rsv" aria-label="Réserve sur la tâche" placeholder="Réserve du conducteur sur la tâche"'+(s.rsv?'':' hidden')+'>'+esc(s.rsv)+'</textarea>'+rlv(s.rsv,s.rsvd,s.rl,s.rld,'data-ri="'+i+'"')+
  '</div></div>';
 }
 const done=(e,p)=>{const s=S[p[0]]||{};return p[5]?(s.pct|0)/100:p[8]?((s.ok?.5:0)+(s.mc?.5:0)):(s.ok?1:0)};
-const outils=j=>{const a=S.ph['c'+j]||[];const c=(S.ch=S.ch||{})[j]||{};return '<div class="outils"><button class="tout" data-j="'+j+'">Tout cocher</button><button class="vch'+(c.v?' on':'')+'" data-j="'+j+'">'+(c.v?'Chapitre validé conduc le '+esc(c.d).slice(0,5)+(c.par?' par '+esc(c.par):''):'Valider le chapitre (conduc)')+'</button><label class="ph phc">Photos du chapitre'+(a.length?' ('+a.length+')':'')+'<input type="file" accept="image/*" multiple data-pc="'+j+'"></label></div>'+'<textarea class="rsv rsc" rows="2" data-rc="'+j+'" aria-label="Réserve sur le chapitre" placeholder="Réserve sur le chapitre (remarque générale)">'+esc(c.r)+'</textarea>'+rlv(c.r,c.rd,c.rl,c.rld,'data-rj="'+j+'"')+(a.length?'<div class="minis">'+a.map((u,k)=>'<span><img alt="photo '+(k+1)+'" src="'+u+'"><button class="xph" data-j="'+j+'" data-k="'+k+'" aria-label="Retirer la photo">×</button></span>').join('')+'</div>':'')};
+const outils=j=>{const a=S.ph['c'+j]||[];const c=(S.ch=S.ch||{})[j]||{};return '<div class="outils"><button class="tout" data-j="'+j+'">Tout cocher</button><button class="vch'+(c.v?' on':'')+'" data-j="'+j+'">'+(c.v?'Chapitre validé conduc le '+esc(c.d).slice(0,5)+(c.par?' par '+esc(c.par):''):'Valider le chapitre (conduc)')+'</button><label class="ph phc">Photos du chapitre'+(a.length?' ('+a.length+')':'')+'<input type="file" accept="image/*" multiple data-pc="'+j+'"></label></div>'+(c.r?'':'<div class="ouvs"><button class="ouv" data-o="rc'+j+'">+ Réserve sur le chapitre (conduc)</button></div>')+'<textarea class="rsv rsc" id="rc'+j+'"'+(c.r?'':' hidden')+' rows="2" data-rc="'+j+'" aria-label="Réserve sur le chapitre" placeholder="Réserve sur le chapitre (remarque générale)">'+esc(c.r)+'</textarea>'+rlv(c.r,c.rd,c.rl,c.rld,'data-rj="'+j+'"')+(a.length?'<div class="minis">'+a.map((u,k)=>'<span><img alt="photo '+(k+1)+'" src="'+u+'"><button class="xph" data-j="'+j+'" data-k="'+k+'" aria-label="Retirer la photo">×</button></span>').join('')+'</div>':'')};
 const reduit=(f,ok)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,1280/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.6))};im.src=URL.createObjectURL(f)};
 const rlv=(r,d,l,ld,a)=>r?'<div class="rl'+(l?' on':'')+'"><span>Réserve écrite le '+esc(d)+(l?', levée le '+esc(ld):'')+'</span><button class="rlb" '+a+'>'+(l?'Annuler la levée':'Réserve levée')+'</button></div>':'';
-function draw(){document.getElementById('budt').innerHTML=btab(BT,'Budget heures de la villa (DPGF : offre / 32 ; réel : plans EXE et optimisations ; SETO = AO / 1,2, PER / 2 ; SST = SETO / 1,2)');
+const fin={};const toast=m=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='vu';clearTimeout(t._h);t._h=setTimeout(()=>t.className='',3500)};
+const bravo=()=>E.forEach((e,j)=>{const L=P(e),t=L.length>0&&L.every(p=>done(e,p)>=1);if(t&&fin[j]===false)toast('✓ Chapitre « '+e.k+' » terminé. Bravo !');fin[j]=t});
+function draw(){setTimeout(bravo,0);document.getElementById('budt').innerHTML=btab(BT,'Budget heures de la villa (DPGF : offre / 32 ; réel : plans EXE et optimisations ; SETO = AO / 1,2, PER / 2 ; SST = SETO / 1,2)');
  let tot=0,n=0,val=0,ht=0,hd=0;
  document.getElementById('chapl').innerHTML=E.map((e,j)=>{const h=HT(e),f=P(e).reduce((a,p)=>a+done(e,p)*p[2]*p[4],0),pc=h?Math.round(100*f/h):0;return '<a href="#ph'+j+'"'+(pc>=100?' class="fini"':'')+'><span>'+e.k.replace(/ \(.*\)/,'')+'</span><b>'+pc+' %</b></a>'}).join('');
  document.getElementById('etages').innerHTML=E.map(e=>{
@@ -136,6 +140,7 @@ document.getElementById('etages').addEventListener('change',ev=>{
  if(f==='pct'){s.pct=+x.value;s.d=s.pct?auj():'';if(s.pct&&!pars(s).length)addp(s,qui)}
  if(f==='cd'){s.cd=x.checked;s.cdd=x.checked?auj():''}if(f==='mc'){s.mc=x.checked;s.mcd=x.checked?auj():'';if(x.checked&&!pars(s).length)addp(s,qui)}
  if(f==='par'){addp(s,x.value);x.value=''}
+ if(f==='rq'){s.rq=x.value.trim();s.rqd=s.rq?(s.rqd||auj()):'';s.rqp=s.rq?(s.rqp||qui):''}
  if(f==='rsv'){s.rsv=x.value.trim();s.rsvd=s.rsv?(s.rsvd||auj()):'';if(!s.rsv){s.rl=false;s.rld=''}}
  if(f==='du')s.du=x.value.replace(',','.');
  if(f==='photo'&&x.files[0]){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,1280/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.ph[i]=c.toDataURL('image/jpeg',0.6);if(!s.d)s.d=auj();draw()};im.src=URL.createObjectURL(x.files[0]);return}
@@ -144,8 +149,8 @@ document.getElementById('etages').addEventListener('change',ev=>{
 const q=document.getElementById('qui');try{q.value=localStorage.getItem(K+'-qui')||''}catch(e){}
 q.addEventListener('change',()=>{try{localStorage.setItem(K+'-qui',q.value)}catch(e){}});
 document.getElementById('exp').addEventListener('click',()=>{
- const L=['Villa\tPhase\tÉtage\tRéf. DPGF\tPoste\tQuantité\tUnité\tTemps prévu h\tAvancement\tManchette\tDate\tPar\tDurée réelle h\tValidé conduc\tDate validation\tRéserve tâche\tRéserve écrite le\tRéserve levée le\tChapitre validé conduc\tRéserve chapitre\tRéserve chapitre écrite le\tRéserve chapitre levée le'];
- E.forEach(e=>{let et='';e.p.forEach(p=>{if(p[0]==='#'){et=p[1];return}const s=S[p[0]]||{};L.push(['Villa 1',e.k,et,p[6],p[1],nb(p[2]),p[3],hf(p[2]*p[4]),Math.round(done(e,p)*100)+' %',p[8]?(s.mc?'oui '+(s.mcd||''):'non'):'',s.d||'',pars(s).join(', '),s.du?nb(s.du):'',s.cd?'oui':'',s.cdd||'',(s.rsv||'').replace(/\s+/g,' '),s.rsv?s.rsvd||'':'',s.rl?s.rld||'':'',((S.ch||{})[E.indexOf(e)]||{}).v?'oui '+(S.ch[E.indexOf(e)].d||''):'',(((S.ch||{})[E.indexOf(e)]||{}).r||'').replace(/\s+/g,' '),((S.ch||{})[E.indexOf(e)]||{}).r?S.ch[E.indexOf(e)].rd||'':'',((S.ch||{})[E.indexOf(e)]||{}).rl?S.ch[E.indexOf(e)].rld||'':''].join('\t'))})});
+ const L=['Villa\tPhase\tÉtage\tRéf. DPGF\tPoste\tQuantité\tUnité\tTemps prévu h\tAvancement\tManchette\tDate\tPar\tDurée réelle h\tValidé conduc\tDate validation\tRemarque technicien\tRemarque du\tRemarque par\tRéserve tâche\tRéserve écrite le\tRéserve levée le\tChapitre validé conduc\tRéserve chapitre\tRéserve chapitre écrite le\tRéserve chapitre levée le'];
+ E.forEach(e=>{let et='';e.p.forEach(p=>{if(p[0]==='#'){et=p[1];return}const s=S[p[0]]||{};L.push(['Villa 1',e.k,et,p[6],p[1],nb(p[2]),p[3],hf(p[2]*p[4]),Math.round(done(e,p)*100)+' %',p[8]?(s.mc?'oui '+(s.mcd||''):'non'):'',s.d||'',pars(s).join(', '),s.du?nb(s.du):'',s.cd?'oui':'',s.cdd||'',(s.rq||'').replace(/\s+/g,' '),s.rq?s.rqd||'':'',s.rq?s.rqp||'':'',(s.rsv||'').replace(/\s+/g,' '),s.rsv?s.rsvd||'':'',s.rl?s.rld||'':'',((S.ch||{})[E.indexOf(e)]||{}).v?'oui '+(S.ch[E.indexOf(e)].d||''):'',(((S.ch||{})[E.indexOf(e)]||{}).r||'').replace(/\s+/g,' '),((S.ch||{})[E.indexOf(e)]||{}).r?S.ch[E.indexOf(e)].rd||'':'',((S.ch||{})[E.indexOf(e)]||{}).rl?S.ch[E.indexOf(e)].rld||'':''].join('\t'))})});
  const t=L.join('\n'),m=document.getElementById('cp');
  navigator.clipboard.writeText(t).then(()=>m.textContent='Relevé copié, à coller dans Excel.',()=>m.textContent='Copie refusée par le navigateur.');
 });
@@ -171,6 +176,7 @@ document.getElementById('etages').addEventListener('click',ev=>{const b=ev.targe
  const o=b.dataset.ri!=null?etat(b.dataset.ri):((S.ch=S.ch||{})[b.dataset.rj]=S.ch[b.dataset.rj]||{});
  if(o.rl){if(!confirm('Annuler la levée de la réserve ?'))return;o.rl=false;o.rld=''}else{if(!confirm('Marquer la réserve comme levée le '+auj()+' ?'))return;o.rl=true;o.rld=auj()}
  save();draw()});
+document.getElementById('etages').addEventListener('click',ev=>{const b=ev.target.closest('.ouv');if(!b)return;const t=document.getElementById(b.dataset.o);t.hidden=false;b.remove();t.focus()});
 const start=d=>{if(d&&Object.keys(d).length)S={...S,...d,ph:S.ph};draw()};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
