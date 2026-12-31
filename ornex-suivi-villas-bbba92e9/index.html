@@ -33,6 +33,7 @@ header .s{font-size:14px;opacity:.85;margin-top:4px}
 .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .nom{font-weight:700}.qte{color:var(--bleu);font-weight:700;white-space:nowrap}
 .ref{font-size:13px;color:var(--gris)}
+.vch{font-size:16px;min-height:44px;padding:0 16px;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:8px;font-weight:700}.vch.on{background:var(--vert);border-color:var(--vert);color:#fff}.rsv{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--filet);border-radius:8px;resize:vertical}.rsv:not(:placeholder-shown){border-color:#c0392b;background:#fdf0ee}.rsc{margin:0 0 8px}
 .bud{border-collapse:collapse;margin:8px 0;font-size:14px;width:100%;max-width:420px}.bud caption{text-align:left;font-weight:700;color:var(--navy);padding:4px 0}.bud th,.bud td{border:1px solid #c9d3df;padding:4px 8px;text-align:right}.bud tr:nth-child(even) td{background:#eef3f8}.bud th{background:var(--navy);color:#fff}.bud tr th:first-child{text-align:left}
 .outils{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.tout{font-size:16px;min-height:44px;padding:0 16px;background:var(--navy);color:#fff;border:0;border-radius:8px;font-weight:700}.phc{min-height:44px;display:inline-flex;align-items:center;font-size:16px;font-weight:700;color:var(--navy)}.minis{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.minis span{position:relative}.minis img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--filet)}.xph{position:absolute;top:-14px;right:-14px;width:44px;height:44px;border:0;background:transparent;padding:0;font-size:18px;color:#fff}.xph::before{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--navy);z-index:-1}.xph{z-index:1}.minis{gap:14px;padding-top:8px}
 #chap{background:var(--bg);border-top:2px solid var(--cyan);border-bottom:2px solid var(--cyan);margin:6px 0;padding:8px 0}#chap::before{content:'Chapitres';display:block;font-weight:700;font-size:17px;color:var(--navy);padding:0 8px 6px}#chapl{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px}#chapl a{display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.2;min-height:52px;padding:4px 10px;border:1px solid var(--navy);border-radius:10px;background:var(--bloc);color:var(--navy);text-decoration:none;font-weight:700}#chapl a b{font-size:13px;font-weight:400;color:var(--gris)}#chapl a.fini b{color:var(--vert);font-weight:700}#chapl a.actif{background:var(--navy);color:#fff}#chapl a.actif b{color:#fff}#hautc{position:fixed;right:12px;bottom:12px;z-index:6;min-height:48px;display:flex;align-items:center;padding:0 16px;border-radius:24px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}#hautc.cache{display:none}body{padding-bottom:76px}.etage{scroll-margin-top:8px}.etage h2 span{white-space:nowrap}
@@ -60,7 +61,7 @@ button{font:inherit}
 <header>
 <h1>Suivi des villas, ORNEX Les Pralets</h1>
 <div class="s">Affaire 10145, Franco Suisse, plomberie, chauffage, ventilation</div>
-<div class="maj">Maquette ind C, mise à jour le 31/12/2026 à 16:45</div>
+<div class="maj">Maquette ind C, mise à jour le 31/12/2026 à 16:48</div>
 </header>
 <div class="wrap">
 <div class="villa">
@@ -109,10 +110,11 @@ function row(e,p){
  '<label class="ph">'+(S.ph[i]?'<img class="mini" alt="photo" src="'+S.ph[i]+'">Remplacer':'Photo')+'<input type="file" accept="image/*" capture="environment" data-i="'+i+'" data-f="photo"></label>'+
  (p[8]?'<label class="ck'+(s.mc?' on':'')+'"><input type="checkbox" data-i="'+i+'" data-f="mc"'+(s.mc?' checked':'')+'>Manchette'+(s.mcd?' le '+esc(s.mcd).slice(0,5):'')+'</label>':'')+
  '<label class="ck cd'+(s.cd?' on':'')+'"><input type="checkbox" data-i="'+i+'" data-f="cd"'+(s.cd?' checked':'')+'>Validé conduc'+(s.cdd?' le '+esc(s.cdd).slice(0,5):'')+'</label>'+
+ '<textarea class="rsv" rows="1" data-i="'+i+'" data-f="rsv" aria-label="Réserve sur la tâche" placeholder="Réserve sur la tâche">'+esc(s.rsv)+'</textarea>'+
  '</div></div>';
 }
 const done=(e,p)=>{const s=S[p[0]]||{};return p[5]?(s.pct|0)/100:p[8]?((s.ok?.5:0)+(s.mc?.5:0)):(s.ok?1:0)};
-const outils=j=>{const a=S.ph['c'+j]||[];return '<div class="outils"><button class="tout" data-j="'+j+'">Tout cocher</button><label class="ph phc">Photos du chapitre'+(a.length?' ('+a.length+')':'')+'<input type="file" accept="image/*" multiple data-pc="'+j+'"></label></div>'+(a.length?'<div class="minis">'+a.map((u,k)=>'<span><img alt="photo '+(k+1)+'" src="'+u+'"><button class="xph" data-j="'+j+'" data-k="'+k+'" aria-label="Retirer la photo">×</button></span>').join('')+'</div>':'')};
+const outils=j=>{const a=S.ph['c'+j]||[];const c=(S.ch=S.ch||{})[j]||{};return '<div class="outils"><button class="tout" data-j="'+j+'">Tout cocher</button><button class="vch'+(c.v?' on':'')+'" data-j="'+j+'">'+(c.v?'Chapitre validé conduc le '+esc(c.d).slice(0,5)+(c.par?' par '+esc(c.par):''):'Valider le chapitre (conduc)')+'</button><label class="ph phc">Photos du chapitre'+(a.length?' ('+a.length+')':'')+'<input type="file" accept="image/*" multiple data-pc="'+j+'"></label></div>'+'<textarea class="rsv rsc" rows="2" data-rc="'+j+'" aria-label="Réserve sur le chapitre" placeholder="Réserve sur le chapitre (remarque générale)">'+esc(c.r)+'</textarea>'+(a.length?'<div class="minis">'+a.map((u,k)=>'<span><img alt="photo '+(k+1)+'" src="'+u+'"><button class="xph" data-j="'+j+'" data-k="'+k+'" aria-label="Retirer la photo">×</button></span>').join('')+'</div>':'')};
 const reduit=(f,ok)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,1280/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.6))};im.src=URL.createObjectURL(f)};
 function draw(){document.getElementById('budt').innerHTML=btab(BT,'Budget heures de la villa (DPGF : offre / 32 ; réel : plans EXE et optimisations ; SETO = AO / 1,2, PER / 2 ; SST = SETO / 1,2)');
  let tot=0,n=0,val=0,ht=0,hd=0;
@@ -132,6 +134,7 @@ document.getElementById('etages').addEventListener('change',ev=>{
  if(f==='pct'){s.pct=+x.value;s.d=s.pct?auj():'';if(s.pct&&!pars(s).length)addp(s,qui)}
  if(f==='cd'){s.cd=x.checked;s.cdd=x.checked?auj():''}if(f==='mc'){s.mc=x.checked;s.mcd=x.checked?auj():'';if(x.checked&&!pars(s).length)addp(s,qui)}
  if(f==='par'){addp(s,x.value);x.value=''}
+ if(f==='rsv'){s.rsv=x.value.trim();s.rsvd=s.rsv?auj():''}
  if(f==='du')s.du=x.value.replace(',','.');
  if(f==='photo'&&x.files[0]){const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,1280/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.ph[i]=c.toDataURL('image/jpeg',0.6);if(!s.d)s.d=auj();draw()};im.src=URL.createObjectURL(x.files[0]);return}
  save();draw();
@@ -139,8 +142,8 @@ document.getElementById('etages').addEventListener('change',ev=>{
 const q=document.getElementById('qui');try{q.value=localStorage.getItem(K+'-qui')||''}catch(e){}
 q.addEventListener('change',()=>{try{localStorage.setItem(K+'-qui',q.value)}catch(e){}});
 document.getElementById('exp').addEventListener('click',()=>{
- const L=['Villa\tPhase\tÉtage\tRéf. DPGF\tPoste\tQuantité\tUnité\tTemps prévu h\tAvancement\tManchette\tDate\tPar\tDurée réelle h\tValidé conduc\tDate validation'];
- E.forEach(e=>{let et='';e.p.forEach(p=>{if(p[0]==='#'){et=p[1];return}const s=S[p[0]]||{};L.push(['Villa 1',e.k,et,p[6],p[1],nb(p[2]),p[3],hf(p[2]*p[4]),Math.round(done(e,p)*100)+' %',p[8]?(s.mc?'oui '+(s.mcd||''):'non'):'',s.d||'',pars(s).join(', '),s.du?nb(s.du):'',s.cd?'oui':'',s.cdd||''].join('\t'))})});
+ const L=['Villa\tPhase\tÉtage\tRéf. DPGF\tPoste\tQuantité\tUnité\tTemps prévu h\tAvancement\tManchette\tDate\tPar\tDurée réelle h\tValidé conduc\tDate validation\tRéserve tâche\tChapitre validé conduc\tRéserve chapitre'];
+ E.forEach(e=>{let et='';e.p.forEach(p=>{if(p[0]==='#'){et=p[1];return}const s=S[p[0]]||{};L.push(['Villa 1',e.k,et,p[6],p[1],nb(p[2]),p[3],hf(p[2]*p[4]),Math.round(done(e,p)*100)+' %',p[8]?(s.mc?'oui '+(s.mcd||''):'non'):'',s.d||'',pars(s).join(', '),s.du?nb(s.du):'',s.cd?'oui':'',s.cdd||'',(s.rsv||'').replace(/\s+/g,' '),((S.ch||{})[E.indexOf(e)]||{}).v?'oui '+(S.ch[E.indexOf(e)].d||''):'',(((S.ch||{})[E.indexOf(e)]||{}).r||'').replace(/\s+/g,' ')].join('\t'))})});
  const t=L.join('\n'),m=document.getElementById('cp');
  navigator.clipboard.writeText(t).then(()=>m.textContent='Relevé copié, à coller dans Excel.',()=>m.textContent='Copie refusée par le navigateur.');
 });
@@ -155,6 +158,13 @@ document.getElementById('etages').addEventListener('click',ev=>{
  L.forEach(p=>{const s=etat(p[0]);if(p[5])s.pct=100;else s.ok=true;if(p[8])s.mc=true,s.mcd=s.mcd||auj();s.d=s.d||auj();if(!pars(s).length)addp(s,qui)});save();draw()});
 document.getElementById('etages').addEventListener('change',ev=>{const x=ev.target,j=x.dataset.pc;if(j==null||!x.files.length)return;
  const a=S.ph['c'+j]=S.ph['c'+j]||[];let n=x.files.length;[...x.files].forEach(f=>reduit(f,u=>{a.push(u);if(!--n)draw()}))});
+document.getElementById('etages').addEventListener('click',ev=>{
+ const b=ev.target.closest('.vch');if(!b)return;const j=+b.dataset.j,e=E[j],L=P(e),ch=S.ch=S.ch||{},c=ch[j]=ch[j]||{},qui=document.getElementById('qui').value.trim();
+ if(c.v){if(!confirm('Annuler la validation du chapitre « '+e.k+' » ?'))return;c.v=false;c.d='';c.par='';L.forEach(p=>{const s=etat(p[0]);s.cd=false;s.cdd=''})}
+ else{const n=L.filter(p=>done(e,p)<1).length;if(!confirm('Valider le chapitre « '+e.k+' » ('+L.length+' postes) comme conducteur'+(n?' ? Attention : '+n+' poste(s) ne sont pas réalisés à 100 %.':' ?')))return;
+  c.v=true;c.d=auj();c.par=qui;L.forEach(p=>{const s=etat(p[0]);s.cd=true;s.cdd=s.cdd||c.d})}
+ save();draw()});
+document.getElementById('etages').addEventListener('change',ev=>{const x=ev.target,j=x.dataset.rc;if(j==null)return;const ch=S.ch=S.ch||{},c=ch[j]=ch[j]||{};c.r=x.value.trim();c.rd=c.r?auj():'';save()});
 const start=d=>{if(d&&Object.keys(d).length)S={...S,...d,ph:S.ph};draw()};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
